@@ -1,0 +1,9 @@
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.csproj.AssemblyReference.cache
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.Properties.Resources.resources
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.csproj.GenerateResource.cache
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.csproj.CoreCompileInputs.cache
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\bin\Debug\mandelbrot.exe.config
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\bin\Debug\mandelbrot.exe
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\bin\Debug\mandelbrot.pdb
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.exe
+C:\Users\Nesko\Documents\c# projects\mandelbrot\mandelbrot\obj\Debug\mandelbrot.pdb
