@@ -4,21 +4,27 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using static System.Windows.Forms.AxHost;
 
+//create the screen button and bitmap
 Form screen = new Form();
 Button createButton = new Button();
-
+Bitmap painting = new Bitmap(400, 400);
 int screenWidth = 400;
 int screenHeight = 400;
-double screenMiddleX = screenWidth / 2;
-double screenMiddleY = screenHeight / 2;
-Bitmap painting = new Bitmap(400, 400);
 
-double scalar = 1.0;
+//define variables we use for different formulas all over our program
+double scalar = 3.0;
 int maxRepetition = 100;
+double mandelBrotX = screenWidth / 2;
+double mandelBrotY = screenHeight / 2;
 
+//these are the pixel values where our user interface should begin
 int uiX = 40;
 int uiY = 420;
 
+
+/* create all textboxes and dropdown menus needed and put thema at the bottom of the screen, 
+ * it should be noted that these should be instances of 2 classes to avoid repetition of code,
+ * but at the time of writing this code i had higher priorities before the deadline*/
 Label middenX = new Label();
 middenX.Text = "midden X";
 screen.Controls.Add(middenX);
@@ -119,6 +125,7 @@ screen.Controls.Add(preset);
 preset.Location = new Point(uiX + 200, uiY + 60);
 
 
+//give the items in our dropdown menu the value of the color we want so that we can use them later 
 Color getColorFromSelection(string colorName)
 {
     return colorName switch
@@ -134,18 +141,24 @@ Color getColorFromSelection(string colorName)
 
 void paintMandelbrot(object o, PaintEventArgs pea)
 {
+    //get the colors chosen by the user
     Color selectedColor1 = getColorFromSelection((string)kleur1Input.SelectedItem);
     Color selectedColor2 = getColorFromSelection((string)kleur2Input.SelectedItem);
+
+    //loop through every pixel on the screen with a nested for loop where i is the x xoordinate and j the y coordinate
     for (int i = 0; i < screenWidth; i++)
     {
         for (int j = 0; j < screenHeight; j++)
         {
-            double x = (((i  - screenMiddleX) / screenWidth) * scalar);
-            double y = (((j  - screenMiddleY) / screenHeight) * scalar);
+            //adjust the values based on the given scale and what the center of the image should be
+            double x = (((i  - mandelBrotX) / screenWidth) * scalar);
+            double y = (((j  - mandelBrotY) / screenHeight) * scalar);
 
             int mandelGetal = calculateMandelGetal(x, y);
+            //multiply the mandelgetal by 2.55 so a gradient of colors forms in the picture
             double mandelColor = mandelGetal * 2.55;
 
+            //use one color for the inside of the mandelbrot and one for the edge and paint the pixels accordingly
             if (mandelGetal < 100)
             {
                 int colorValue = (int)mandelColor;
@@ -164,10 +177,13 @@ void paintMandelbrot(object o, PaintEventArgs pea)
             }
         }
     }
+    //draw the mandelbrot
     Graphics gr = pea.Graphics;
     gr.DrawImage(painting, 0, 0);
 }
 
+/*create the button and adjust the size of the screen, some values defined above could also be defined in this function,
+ wich would arguably make more sense but my thought process was all over the place*/
 void createWindow() {
     screen.ClientSize = new Size(screenWidth , screenHeight + 200);
     screen.Controls.Add(createButton);
@@ -175,6 +191,7 @@ void createWindow() {
     createButton.Location = new Point(40, 500);
 }
 
+//function to calculate a single mandelgetal
 int calculateMandelGetal(double x, double y)
 {
     int counter = 0;
@@ -193,80 +210,78 @@ int calculateMandelGetal(double x, double y)
     return counter;
 }
 
+//when the button is clicked check if a preset was selected, if not use the values selected by the user
 void clickHandler(object sender, EventArgs ea)
 {
-    Console.WriteLine(scalar.ToString());
-    Console.WriteLine(screenMiddleX.ToString());
-    Console.WriteLine(screenMiddleY.ToString());
     if (presetInput.SelectedItem == "none")
     {
         scalar = double.Parse(schaalInput.Text);
         maxRepetition = int.Parse(maxAantalInput.Text);
-        screenMiddleX = double.Parse(middenXinput.Text);
-        screenMiddleY = double.Parse(middenYinput.Text);
-        screen.Invalidate();
+        mandelBrotX = double.Parse(middenXinput.Text);
+        mandelBrotY = double.Parse(middenYinput.Text);
     } else if (presetInput.SelectedItem == "star")
     {
         scalar = 0.03125;
         maxRepetition = 100;
-        screenMiddleX = -5402;
-        screenMiddleY = 4574;
-        screen.Invalidate();
+        mandelBrotX = -5402;
+        mandelBrotY = 4574;
     } else if (presetInput.SelectedItem == "seahorse")
     {
         scalar = 0.046875;
         maxRepetition = 100;
-        screenMiddleX = 656;
-        screenMiddleY = -5436;
-        screen.Invalidate();
+        mandelBrotX = 656;
+        mandelBrotY = -5436;
     }
     else if (presetInput.SelectedItem == "invert")
     {
         scalar = 0.01171875;
         maxRepetition = 100;
-        screenMiddleX = 43074;
-        screenMiddleY = -12802;
-        screen.Invalidate();
+        mandelBrotX = 43074;
+        mandelBrotY = -12802;
     }
+    screen.Invalidate();
 }
 
-void zoom(object sender, MouseEventArgs mea)
+/*when a mouseclick is detected zoom in for a left click and out for a right click. 
+ the hardcoded scalars should not be adjusted as if this happens the function breaks for reasons unknown to me.
+ we also adjust the middlepoint of the mandelbrot such that the clicked pixel appears in the middle of the screen*/
+void clickZoom(object sender, MouseEventArgs mea)
 {
     if (mea.Button == MouseButtons.Left)
     {
         double oldScalar = 0.5;
         scalar = scalar * oldScalar;
         double scalarEvener = 1 + (1 - oldScalar);
-        screenMiddleX = 200 - (mea.Location.X - screenMiddleX) * 2;
-        screenMiddleY = 200 - (mea.Location.Y - screenMiddleY) * 2;
-        screen.Invalidate();
+        mandelBrotX = 200 - (mea.Location.X - mandelBrotX) * 2;
+        mandelBrotY = 200 - (mea.Location.Y - mandelBrotY) * 2;
     } else if (mea.Button == MouseButtons.Right)
     {
         double oldScalar = 2.0;
         scalar = scalar * oldScalar;
         double scalarEvener = 1 + (1 - oldScalar);
-        screenMiddleX = 200 - (mea.Location.X - screenMiddleX) * 0.5;
-        screenMiddleY = 200 - (mea.Location.Y - screenMiddleY) * 0.5;
-        screen.Invalidate();
+        mandelBrotX = 200 - (mea.Location.X - mandelBrotX) * 0.5;
+        mandelBrotY = 200 - (mea.Location.Y - mandelBrotY) * 0.5;
     }
+    screen.Invalidate();
 }
 
+// scale the mandelbrot and make up for it by scaling the position of the middle of the mandelbrot such that the center remains the same 
 void scrollZoom (object sender, MouseEventArgs mea)
 {
     if (SystemInformation.MouseWheelScrollLines > 2)
     {
         scalar = scalar * 0.5;
-        screenMiddleX = 200 - screenMiddleX * 2;
-        screenMiddleY = 200 - screenMiddleY * 2;
+        mandelBrotX = mandelBrotX*2-200;
+        mandelBrotY = mandelBrotY*2-200;
         screen.Invalidate();
     }
 }
 
+//call all functions and events needed and finally run the application
 createWindow();
-
 screen.Paint += paintMandelbrot;
 createButton.Click += clickHandler;
-screen.MouseClick += zoom;
+screen.MouseClick += clickZoom;
 screen.MouseWheel += scrollZoom;
 
 Application.Run(screen);
